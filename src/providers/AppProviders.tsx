@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/contex/ThemeContext"
 import { AuthProvider } from "@/contex/AuthContex"
 import { CartProvider } from "@/contex/CartContext"
 import { CounterProvider } from "@/contex/CounterContex"
+import { ProductProvider } from "@/contex/ProductContext"   
 
 
 interface AppProvidersProps {
@@ -19,11 +20,13 @@ export default function AppProviders({
     return (
         <ThemeProvider>
             <AuthProvider>
-                <CartProvider>
+              <ProductProvider>
+                  <CartProvider>
                     <CounterProvider>
                         {children}
                     </CounterProvider>
                 </CartProvider>
+              </ProductProvider>
             </AuthProvider>
         </ThemeProvider>
     )
