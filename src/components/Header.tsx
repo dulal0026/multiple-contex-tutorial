@@ -44,6 +44,9 @@ export default function Header() {
         <Link href="/products">
           Products
         </Link>
+        <Link href="/context-status">
+        Contex-Status
+        </Link>
 
         <CartBadge />
 

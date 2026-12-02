@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { CounterProvider } from "@/contex/CounterContex";
-import { ThemeProvider } from "@/contex/ThemeContext";
-import { AuthProvider } from "@/contex/AuthContex";
-import { CartProvider } from "@/contex/CartContext";
+
+import AppProviders from "@/providers/AppProviders";
 
 import Header from "@/components/Header";
 
@@ -23,11 +21,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <ThemeProvider>
-          <AuthProvider>
-            <CartProvider>
-              <CounterProvider>
-            <div
+        <AppProviders>
+          <div
               className="min-h-screen
                          bg-gray-50 text-gray-900
                          dark:bg-gray-950 dark:text-white"
@@ -36,10 +31,7 @@ export default function RootLayout({
 
               {children}
             </div>
-          </CounterProvider>
-            </CartProvider>
-          </AuthProvider>
-        </ThemeProvider>
+        </AppProviders>
       </body>
     </html>
   );
