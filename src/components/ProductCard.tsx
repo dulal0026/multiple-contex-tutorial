@@ -1,6 +1,7 @@
 "use client";
 
-import type { Product } from "@/types/Product";
+import type { Product } from "@/types/product";
+
 import { useCart } from "@/contex/CartContext";
 
 interface ProductCardProps {
@@ -10,41 +11,50 @@ interface ProductCardProps {
 export default function ProductCard({
   product,
 }: ProductCardProps) {
-  const { addToCart, isLoading } = useCart();
+  const {
+    addToCart,
+    isLoading,
+    isUpdating,
+    error,
+  } = useCart();
 
   return (
-    <div
-      className="rounded-xl border p-5 space-y-4
-                 bg-white dark:bg-gray-900
-                 dark:border-gray-700"
-    >
-      <div
-        className="flex h-32 items-center
-                   justify-center rounded-lg
-                   bg-green-100 text-5xl
-                   dark:bg-green-950"
-      >
-        {product.name}
+    <div className="space-y-4 rounded-xl border p-5">
+
+      <div className="rounded-lg bg-green-100
+                      p-8 text-center text-5xl">
+        🌱
       </div>
 
-      <p className="text-gray-500 dark:text-gray-400">
+      <h2 className="text-xl font-bold">
+        {product.name}
+      </h2>
+
+      <p className="text-sm text-gray-500">
         {product.description}
       </p>
 
-      <p className="text-xl font-bold">
-        BDT.{product.price}
+      <p className="text-lg font-bold text-green-600">
+        ৳{product.price}
       </p>
 
       <button
-        disabled={isLoading}
-        onClick={() => addToCart(product)}
+        onClick={() => void addToCart(product)}
+        disabled={isLoading || isUpdating}
         className="w-full rounded-lg bg-green-600
-                   px-4 py-2 text-white
-                   hover:bg-green-700
-                   disabled:opacity-50"
+                   p-3 text-white disabled:opacity-50"
       >
-        Add to Cart
+        {isUpdating
+          ? "Please wait..."
+          : "Add to Cart"}
       </button>
+
+      {error && (
+        <p className="text-sm text-red-500">
+          {error}
+        </p>
+      )}
+
     </div>
   );
 }

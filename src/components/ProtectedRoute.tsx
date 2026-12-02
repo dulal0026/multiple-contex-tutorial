@@ -1,8 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useEffect } from "react";
+import {
+  useEffect,
+  type ReactNode,
+} from "react";
+
 import { useRouter } from "next/navigation";
+
 import { useAuth } from "@/contex/AuthContex";
 
 export default function ProtectedRoute({
@@ -10,17 +14,56 @@ export default function ProtectedRoute({
 }: {
   children: ReactNode;
 }) {
-  const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
+  const {
+    isAuthenticated,
+    isLoading,
+    error,
+    refreshUser,
+  } = useAuth();
+
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (
+      !isLoading &&
+      !isAuthenticated &&
+      !error
+    ) {
       router.replace("/login");
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [
+    isLoading,
+    isAuthenticated,
+    error,
+    router,
+  ]);
 
   if (isLoading) {
-    return <p className="p-10">Loading...</p>;
+    return (
+      <p className="p-6">
+        Checking authentication...
+      </p>
+    );
+  }
+
+  if (!isAuthenticated && error) {
+    return (
+      <div className="space-y-4 p-6">
+
+        <p className="text-red-500">
+          {error}
+        </p>
+
+        <button
+          onClick={refreshUser}
+          className="rounded bg-blue-600
+                     px-4 py-2 text-white"
+        >
+          Try Again
+        </button>
+
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

@@ -1,54 +1,60 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import {
+  useState,
+  type FormEvent,
+} from "react";
+
 import { useRouter } from "next/navigation";
+
 import { useAuth } from "@/contex/AuthContex";
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const {
+    login,
+    isLoading,
+    isSubmitting,
+    error,
+  } = useAuth();
 
-  const handleSubmit = (
+  const [email, setEmail] = useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
-    setError("");
-
-    const success = login(email, password);
+    const success = await login(
+      email,
+      password
+    );
 
     if (success) {
       router.replace("/profile");
-    } else {
-      setError("Invalid email or password");
     }
   };
 
   return (
-    <main className="flex justify-center p-10">
+    <main className="mx-auto max-w-md p-6">
+
+      <h1 className="mb-6 text-3xl font-bold">
+        Login
+      </h1>
+
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-4
-                   rounded-xl border p-6
-                   bg-white dark:bg-gray-900
-                   dark:border-gray-700"
+        className="space-y-4"
       >
-        <h1 className="text-2xl font-bold">
-          Login
-        </h1>
-
-        {error && (
-          <p className="text-red-500">
-            {error}
-          </p>
-        )}
-
         <div>
-          <label htmlFor="email" className="block mb-1">
+          <label
+            htmlFor="email"
+            className="mb-2 block"
+          >
             Email
           </label>
 
@@ -56,15 +62,21 @@ export default function LoginPage() {
             id="email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border p-2
-                       dark:border-gray-700"
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
+            className="w-full rounded-lg
+                       border p-3"
+            disabled={isSubmitting}
             required
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="block mb-1">
+          <label
+            htmlFor="password"
+            className="mb-2 block"
+          >
             Password
           </label>
 
@@ -72,21 +84,53 @@ export default function LoginPage() {
             id="password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded border p-2
-                       dark:border-gray-700"
+            onChange={(event) =>
+              setPassword(event.target.value)
+            }
+            className="w-full rounded-lg
+                       border p-3"
+            disabled={isSubmitting}
             required
           />
         </div>
 
+        {error && (
+          <p
+            role="alert"
+            className="text-red-500"
+          >
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
-          className="w-full rounded bg-blue-600
-                     p-2 text-white"
+          disabled={isLoading || isSubmitting}
+          className="w-full rounded-lg
+                     bg-blue-600 p-3
+                     text-white
+                     disabled:opacity-50"
         >
-          Login
+          {isSubmitting
+            ? "Logging in..."
+            : "Login"}
         </button>
+
       </form>
+
+      <div className="mt-6 rounded-lg
+                      border p-4 text-sm">
+
+        <p className="font-bold">
+          Demo Account
+        </p>
+
+        <p>Email: admin@example.com</p>
+
+        <p>Password: 123456</p>
+
+      </div>
+
     </main>
   );
 }

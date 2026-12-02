@@ -1,6 +1,7 @@
 "use client";
 
 import type { CartItem } from "@/types/cart";
+
 import { useCart } from "@/contex/CartContext";
 
 interface CartItemCardProps {
@@ -14,56 +15,77 @@ export default function CartItemCard({
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
+    isLoading,
+    isUpdating,
   } = useCart();
 
   const { product, quantity } = item;
 
+  const disabled = isLoading || isUpdating;
+
   return (
-    <div
-      className="rounded-xl border p-5 space-y-4
-                 bg-white dark:bg-gray-900
-                 dark:border-gray-700"
-    >
-      <div className="flex justify-between gap-4">
+    <div className="space-y-4 rounded-lg border p-4">
+
+      <div className="flex items-center justify-between">
+
         <div>
-          <h2 className="text-xl font-bold">
+          <h2 className="font-bold">
             {product.name}
           </h2>
 
-          <p>Unit Price: ৳{product.price}</p>
+          <p>৳{product.price}</p>
         </div>
 
         <button
-          onClick={() => removeFromCart(product.id)}
-          className="text-red-600 dark:text-red-400"
+          disabled={disabled}
+          onClick={() =>
+            void removeFromCart(product.id)
+          }
+          className="text-red-500 disabled:opacity-50"
         >
           Remove
         </button>
+
       </div>
 
-      <div className="flex items-center gap-4">
-        <button
-          aria-label="Decrease quantity"
-          onClick={() => decreaseQuantity(product.id)}
-          className="rounded border px-3 py-1"
-        >
-          -
-        </button>
+      <div className="flex items-center justify-between">
 
-        <span>{quantity}</span>
+        <div className="flex items-center gap-3">
 
-        <button
-          aria-label="Increase quantity"
-          onClick={() => increaseQuantity(product.id)}
-          className="rounded border px-3 py-1"
-        >
-          +
-        </button>
+          <button
+            disabled={disabled}
+            aria-label="Decrease quantity"
+            onClick={() =>
+              void decreaseQuantity(product.id)
+            }
+            className="rounded border px-3 py-1
+                       disabled:opacity-50"
+          >
+            −
+          </button>
+
+          <span>{quantity}</span>
+
+          <button
+            disabled={disabled}
+            aria-label="Increase quantity"
+            onClick={() =>
+              void increaseQuantity(product.id)
+            }
+            className="rounded border px-3 py-1
+                       disabled:opacity-50"
+          >
+            +
+          </button>
+
+        </div>
+
+        <p className="font-bold">
+          ৳{product.price * quantity}
+        </p>
+
       </div>
 
-      <p className="font-bold">
-        Subtotal: ৳{product.price * quantity}
-      </p>
     </div>
   );
 }

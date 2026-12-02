@@ -1,80 +1,64 @@
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export class ApiError extends Error {
-    status: number;
-    code?: string;
+  constructor(
+    message: string,
+    public status: number
+  ) {
+    super(message);
 
-    constructor(
-        message: string,
-        status: number,
-        code?: string
-    ) {
-        super(message)
-        this.name = "API Error"
-        this.status = status
-        this.code = code
-    }
+    this.name = "ApiError";
+  }
 }
 
-
 export async function apiClient<T>(
-    endPoint: string,
-    options:RequestInit = {}
+  endpoint: string,
+  options: RequestInit = {}
 ): Promise<T> {
-    if (!API_BASE_URL) {
-        throw new Error("Api base url is not configured.")
-    }
-    const headers = new Headers(options.headers)
-    headers.set("Accept", "application/json")
+  if (!API_BASE_URL) {
+    throw new Error("API base URL is missing");
+  }
 
-    if ( typeof options.body === "string" ) {
-        if (!headers.has("Content-type")) {
-            headers.set("Content-Type", "application/json")
-        }
-    }
+  const headers = new Headers(options.headers);
 
-    const response = await fetch(
-        `${API_BASE_URL}${endPoint}`,
-        {
-            ...options,
-            headers,
-            credentials: "include"
-        }
-    )
-    const text = await response.text()
-    let data: unknown;
-    if (text) {
-        try {
-            data = JSON.parse(text)
-        } catch{
-            data = undefined
-        }
-    }
+  headers.set("Accept", "application/json");
 
-    if (!response.ok) {
-    const errorData = data as
-      | { message?: string; code?: string }
-      | undefined;
-
-    throw new ApiError(
-      errorData?.message ??
-        `Request failed (${response.status})`,
-      response.status,
-      errorData?.code
+  if (
+    typeof options.body === "string" &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set(
+      "Content-Type",
+      "application/json"
     );
   }
 
-   if (response.status === 204) {
-    return undefined as T;
-  }
+  const response = await fetch(
+    `${API_BASE_URL}${endpoint}`,
+    {
+      ...options,
+      headers,
+      credentials: "include",
+      cache: "no-store",
+    }
+  );
 
-  if (data === undefined) {
+  const data = await response.json().catch(
+    () => null
+  );
+
+  if (!response.ok) {
     throw new ApiError(
-      "Invalid API response",
+      data?.message ??
+        `Request failed (${response.status})`,
       response.status
     );
   }
 
+  if (data === null) {
+    throw new Error("Invalid API response");
+  }
+
   return data as T;
-    }
+}
